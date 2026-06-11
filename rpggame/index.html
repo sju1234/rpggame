@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>에테르 크로니클 — 성운의 검</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="starfield"></div>
+  <div id="toast" class="toast"></div>
+
+  <div id="app">
+    <!-- Login -->
+    <section id="screen-login" class="screen active">
+      <div class="auth-box panel">
+        <h2 class="screen-title">로그인</h2>
+        <form id="form-login" class="auth-form" autocomplete="on">
+          <label class="auth-label">
+            <span>닉네임 (아이디)</span>
+            <input id="login-nickname" type="text" maxlength="12" placeholder="가입한 닉네임" required />
+          </label>
+          <label class="auth-label">
+            <span>비밀번호</span>
+            <input id="login-password" type="password" placeholder="비밀번호" required />
+          </label>
+          <p id="login-error" class="auth-error" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary auth-submit">로그인</button>
+        </form>
+        <p class="auth-switch">계정이 없으신가요? <button type="button" id="go-register" class="btn-link">회원가입</button></p>
+      </div>
+    </section>
+
+    <!-- Register -->
+    <section id="screen-register" class="screen">
+      <div class="auth-box panel">
+        <h2 class="screen-title">회원가입</h2>
+        <form id="form-register" class="auth-form" autocomplete="on">
+          <label class="auth-label">
+            <span>닉네임 (아이디)</span>
+            <input id="reg-nickname" type="text" maxlength="12" placeholder="2~12자, 가입 후 변경 불가" required />
+          </label>
+          <label class="auth-label">
+            <span>비밀번호</span>
+            <input id="reg-password" type="password" placeholder="4자 이상" required />
+          </label>
+          <label class="auth-label">
+            <span>비밀번호 확인</span>
+            <input id="reg-password-confirm" type="password" placeholder="비밀번호 재입력" required />
+          </label>
+          <p class="auth-hint">※ 닉네임은 한 번 정하면 영구적으로 변경할 수 없습니다.</p>
+          <p id="register-error" class="auth-error" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary auth-submit">가입하기</button>
+        </form>
+        <p class="auth-switch">이미 계정이 있으신가요? <button type="button" id="go-login" class="btn-link">로그인</button></p>
+      </div>
+    </section>
+
+    <!-- Title (after login) -->
+    <section id="screen-title" class="screen">
+      <div class="title-hero">
+        <p class="subtitle">ETHER CHRONICLE</p>
+        <h1>에테르 크로니클</h1>
+        <p class="subtitle">성운의 검 · MCP Edition</p>
+        <p id="welcome-user" class="welcome-user"></p>
+        <div class="btn-row">
+          <button id="btn-start" class="btn btn-primary">새 모험 시작</button>
+          <button id="btn-load" class="btn">이어하기</button>
+          <button id="btn-logout" class="btn">로그아웃</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Class select -->
+    <section id="screen-class" class="screen">
+      <h2 class="screen-title">영웅의 길을 선택하라</h2>
+      <p id="class-nickname-display" class="nickname-locked"></p>
+      <div id="class-grid" class="class-grid"></div>
+      <div class="btn-row">
+        <button id="btn-class-confirm" class="btn btn-primary">모험 시작</button>
+      </div>
+    </section>
+
+    <!-- Overworld: 3D만 전체 화면 · Q 메뉴 · R 설정 -->
+    <section id="screen-game" class="screen">
+      <div class="game-stage">
+        <div id="world-viewport" class="world-viewport" aria-label="3D 월드"></div>
+        <p id="location-hint" class="location-hint" hidden></p>
+      </div>
+
+      <div id="game-menu-overlay" class="game-overlay" aria-hidden="true">
+        <div class="game-overlay-panel panel">
+          <div class="game-overlay-head">
+            <h2 class="screen-title">메뉴</h2>
+            <span class="overlay-hint"><kbd>Q</kbd> 닫기</span>
+          </div>
+          <div class="hud panel hud-in-overlay">
+            <div class="stat-row">
+              <span><strong id="hud-name">—</strong> · <span id="hud-class">—</span> · Lv.<strong id="hud-level">1</strong></span>
+              <span>골드 <strong id="hud-gold" class="gold-text">0</strong>G</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-label"><span>HP</span><span id="hp-text">—</span></div>
+              <div class="bar"><div id="hp-bar" class="bar-fill hp" style="width:100%"></div></div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-label"><span>MP</span><span id="mp-text">—</span></div>
+              <div class="bar"><div id="mp-bar" class="bar-fill mp" style="width:100%"></div></div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-label"><span>EXP</span><span id="xp-text">—</span></div>
+              <div class="bar"><div id="xp-bar" class="bar-fill xp" style="width:0%"></div></div>
+            </div>
+          </div>
+          <p id="menu-location-hint" class="menu-location-hint">—</p>
+          <div class="panel log-panel" id="game-log"></div>
+          <div class="btn-row game-actions">
+            <button id="btn-interact" class="btn btn-primary">상호작용 (E)</button>
+            <button id="btn-npc-elder" class="btn">장로</button>
+            <button id="btn-npc-shop" class="btn">상점</button>
+            <button id="btn-inn" class="btn">여관 (H)</button>
+            <button id="btn-inventory" class="btn">인벤토리 (I)</button>
+            <button id="btn-quests" class="btn">퀘스트</button>
+            <button id="btn-save" class="btn">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="game-settings-overlay" class="game-overlay" aria-hidden="true">
+        <div class="game-overlay-panel panel">
+          <div class="game-overlay-head">
+            <h2 class="screen-title">조작 · 설정</h2>
+            <span class="overlay-hint"><kbd>R</kbd> 닫기</span>
+          </div>
+          <div class="controls-help settings-help">
+            <h3 class="sidebar-title">이동 · 탐험</h3>
+            <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 (카메라 방향 기준)</p>
+            <p>마우스 <strong>드래그</strong> 시점 회전 · <strong>휠</strong> 줌</p>
+            <p><kbd>[</kbd> <kbd>]</kbd> 좌우 회전 · <kbd>-</kbd> <kbd>+</kbd> 줌</p>
+            <p><kbd>E</kbd> 상호작용 (마을·던전)</p>
+            <h3 class="sidebar-title">화면</h3>
+            <p><kbd>Q</kbd> 메뉴 (스탯·로그·행동)</p>
+            <p><kbd>R</kbd> 조작 · 설정</p>
+            <h3 class="sidebar-title">단축키</h3>
+            <p><kbd>I</kbd> 인벤토리</p>
+            <p><kbd>H</kbd> 여관 휴식 (마을)</p>
+            <p><kbd>T</kbd> 장로 대화 (마을)</p>
+            <p><kbd>B</kbd> 상점 (마을)</p>
+          </div>
+          <div class="panel settings-locations">
+            <h3 class="sidebar-title">월드 장소</h3>
+            <ul id="discovered-list" class="discovered-list"></ul>
+          </div>
+          <div class="btn-row">
+            <button id="btn-save-settings" class="btn btn-primary">저장</button>
+            <button id="btn-logout-game" class="btn">로그아웃</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Battle (전체 화면) -->
+    <section id="screen-battle" class="screen">
+      <div class="battle-stage panel">
+      <div class="battle-arena" style="flex:1;">
+        <div class="combatants">
+          <div class="fighter">
+            <div id="battle-player-sprite" class="fighter-sprite">⚔️</div>
+            <p id="battle-player-name" class="fighter-name">플레이어</p>
+            <div class="bar" style="width:140px;margin:8px auto;"><div id="battle-player-hp" class="bar-fill hp" style="width:100%"></div></div>
+          </div>
+          <div class="fighter">
+            <div id="battle-enemy-sprite" class="fighter-sprite">👾</div>
+            <p id="battle-enemy-name" class="fighter-name">적</p>
+            <div class="bar" style="width:140px;margin:8px auto;"><div id="battle-enemy-hp" class="bar-fill hp" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div id="battle-actions" class="battle-actions"></div>
+      </div>
+      <p class="battle-hint"><kbd>Q</kbd> 메뉴 · 숫자키 공격/스킬</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="dialogue-overlay" class="dialogue-overlay">
+    <div class="dialogue-box">
+      <p id="dialogue-speaker" class="dialogue-speaker"></p>
+      <p id="dialogue-text" class="dialogue-text"></p>
+      <p style="margin-top:12px;font-size:0.8rem;color:var(--text-dim);">클릭하여 계속</p>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h2>떠돌이 상인</h2><button class="btn" data-close>닫기</button></div>
+      <div class="modal-body" id="shop-body"></div>
+    </div>
+  </div>
+
+  <div id="inventory-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h2>인벤토리</h2><button class="btn" data-close>닫기</button></div>
+      <div class="modal-body" id="inventory-body"></div>
+    </div>
+  </div>
+
+  <div id="quest-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h2>퀘스트</h2><button class="btn" data-close>닫기</button></div>
+      <div class="modal-body" id="quest-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/mapgen.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
